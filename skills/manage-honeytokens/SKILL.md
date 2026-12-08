@@ -2,7 +2,7 @@
 name: manage-honeytokens
 description: Use when planting or deploying GitGuardian honeytokens into Confluence pages, Slack or Microsoft Teams channels, Jira or ServiceNow tickets, SharePoint or OneDrive documents, wikis and runbooks hosted there, or across integrated repositories; when listing honeytokens or reconciling which ones triggered and whether they are still in place; or when resetting, revoking, cleaning up, or rotating honeytokens. Not for one decoy in a local file (create-honeytokens), developer machines (ggshield honeytoken plant), or alert notification setup.
 license: MIT
-compatibility: Requires a GitGuardian workspace where the user holds a Manager seat or higher, the GitGuardian Developer MCP server (ggmcp) 0.8 or later for reads, a Personal Access Token with the honeytokens:read, honeytokens:write and sources:read scopes for the Honeytoken API, a shell with curl and jq, and a connector or direct token for each target source. Not available on the Free plan. Does not use the ggshield CLI.
+compatibility: Requires a GitGuardian workspace where the user holds a Manager seat or higher, the GitGuardian Developer MCP server (ggmcp) 0.9 or later for reads, a Personal Access Token with the honeytokens:read, honeytokens:write and sources:read scopes for the Honeytoken API, a shell with curl and jq, and a connector or direct token for each target source. Not available on the Free plan. Does not use the ggshield CLI.
 metadata:
   version: "0.9.0" # x-release-please-version
 ---
@@ -25,7 +25,7 @@ state and emits `write` / `delete` actions, and each deployment ends `planted`, 
 `removed`. Endpoints get that from the server through `ggshield honeytoken plant`; sources get it
 from this skill.
 
-Reads go through the GitGuardian Developer MCP server (ggmcp 0.8+): `list_honeytokens`,
+Reads go through the GitGuardian Developer MCP server (ggmcp 0.9+): `list_honeytokens`,
 `list_sources`, `get_my_identity`. Minting and every lifecycle write (reset, revoke, events,
 sources, notes, tags) go through the Honeytoken API (`/v1/honeytokens...`) with a Personal Access
 Token carrying `honeytokens:read` / `honeytokens:write` / `sources:read`, called from a shell so
@@ -49,8 +49,9 @@ with the server; do not touch `~/.aws` or the `endpoint-deployments` endpoints f
    a Jira comment, a contents commit), with `set +x`, no `echo`, and only ids, permalinks and
    `access_token_id` printed back. Recipes in
    [references/honeytoken-api.md](references/honeytoken-api.md). Do not mint with ggmcp's
-   `generate_honeytoken` (its response carries the pair) and do not call `list_honeytokens` with
-   `show_token: true` unless the user has accepted the exposure. When the only write path is a
+   `generate_honeytoken` (its response carries the pair) and do not read
+   `GET /v1/honeytokens/{id}?show_token=true` into the conversation unless the user has accepted
+   the exposure. When the only write path is a
    connector tool call (the message text is a tool argument), the pair will enter the
    conversation: say so in the plan table and let the user choose between accepting it, holding a
    direct token for the source, or pasting the block themselves from a file you wrote with the
@@ -159,7 +160,7 @@ with the server; do not touch `~/.aws` or the `endpoint-deployments` endpoints f
 - **GitGuardian role:** Manager or above on the workspace. Each workspace has a limited number of
   active honeytokens (extendable through GitGuardian); revoked ones do not count. Orphans do.
 - **GitGuardian Developer MCP server** connected (hosted: `https://mcp.gitguardian.com/mcp`, EU:
-  `https://mcp.eu1.gitguardian.com/mcp`), version 0.8 or later. The reads this skill uses are
+  `https://mcp.eu1.gitguardian.com/mcp`), version 0.9 or later. The reads this skill uses are
   `list_honeytokens` (`honeytokens:read`), `list_sources` (`sources:read`, proves the
   same-workspace precondition) and `get_my_identity` (workspace and scopes); ggmcp hides tools
   whose scope the token lacks. `generate_honeytoken` exists but is not used for minting here
@@ -326,10 +327,13 @@ Endpoints, scopes, object fields and `curl` recipes: [references/honeytoken-api.
   read) — treat it as exposed: the transcript and any log of it can now trigger the token, so a
   later event may be a reader, not an attacker. Say so in the deployment note, and prefer
   rotating it through the shell pipeline once a direct token for the source is available.
-- **`token` fields come back as `<GG>OBFUSCATED</GG>`** — some ggmcp builds mask honeytoken
-  values in their outputs, which is consistent with rule 1. Nothing to fix: this skill mints with
-  `POST /v1/honeytokens` from the shell, which accepts tags in the same call. If the call was
-  made anyway, revoke the orphan it minted.
+- **`token` fields come back as `<GG>OBFUSCATED</GG>`** — the workspace enforces privacy mode for
+  your role, so the API masks honeytoken credentials and trigger IP addresses for every client;
+  the shell pipeline with a PAT gets the same response. Stop: do not plant that value. Revoke the
+  token the call minted (the mint recipe in
+  [references/honeytoken-api.md](references/honeytoken-api.md) does both) and ask a workspace
+  owner to lift privacy mode for your role
+  (https://docs.gitguardian.com/platform/security-data-privacy/privacy-mode).
 - **`Could not create honeytoken: name ... already exists`** — names are unique among *active*
   tokens. Append the location slug or the month; never reuse a revoked token's name for a
   different location.

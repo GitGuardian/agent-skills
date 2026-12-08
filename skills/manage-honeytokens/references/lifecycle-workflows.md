@@ -81,8 +81,8 @@ only when they confirm. Ask for the locator; "somewhere in Confluence" is not a 
 Trigger: "list our honeytokens", "which rang / triggered", "are they still in place", or as the
 first step of any other workflow. Read-only.
 
-1. **Pull the inventory.** `list_honeytokens` with `get_all: true` (loop on `has_more`); default
-   to all statuses, newest first. For "which triggered" filter `status: triggered` and order
+1. **Pull the inventory.** `list_honeytokens` with `get_all: true` (while `has_more` is true,
+   call again with `next_arguments`); default to all statuses, newest first. For "which triggered" filter `status: triggered` and order
    `-triggered_at`. Carry the system `tags` (`publicly_exposed`).
 2. **Enrich.** For triggered tokens, `GET /honeytokens_events?honeytoken_id=HT&status=open`
    (count, first and last `triggered_at`, distinct `ip_address`, `action`, raw `tags`, `data`),

@@ -7,7 +7,7 @@ source (`gg_api_core/tools/list_honeytokens.py`, `generate_honey_token.py`).
 
 ## Tool selection order
 
-1. **ggmcp tools for reads** — `list_honeytokens`, `list_sources`, `get_my_identity` (ggmcp 0.8+).
+1. **ggmcp tools for reads** — `list_honeytokens`, `list_sources`, `get_my_identity` (ggmcp 0.9+).
    They inherit the OAuth session, need no key in the environment, and ggmcp hides them when the
    scope is missing, which is itself a useful signal. `generate_honeytoken` is not used for
    minting: its response carries the key pair into the conversation (SKILL.md rule 1).
@@ -30,7 +30,7 @@ source (`gg_api_core/tools/list_honeytokens.py`, `generate_honey_token.py`).
 
 | Tool | Scope | Parameters | Notes |
 |---|---|---|---|
-| `list_honeytokens` | `honeytokens:read` | `mine`, `status` (`active` / `triggered` / `revoked`), `search`, `ordering` (`created_at`, `-created_at`, `triggered_at`, `-triggered_at`, `revoked_at`, `-revoked_at`, `name`, `-name`), `show_token`, `creator_id`, `creator_api_token_id`, `per_page` (max 100), `cursor`, `get_all` | Returns `honeytokens[]`, `next_cursor`, `has_more`. `get_all` is byte-capped — loop on `has_more`. `mine: true` resolves the caller's member id. `show_token: true` includes the credentials and puts them in the conversation; do not use it from the MCP, read them from the API inside a shell pipeline instead. |
+| `list_honeytokens` | `honeytokens:read` | `mine`, `status` (`active` / `triggered` / `revoked`), `search`, `ordering` (`created_at`, `-created_at`, `triggered_at`, `-triggered_at`, `revoked_at`, `-revoked_at`, `name`, `-name`), `per_page` (1 to 100, default 20), `cursor`, `get_all` | Returns `honeytokens[]`, `per_page`, `has_more`, `stop_reason`, `next_arguments`. Credentials are never included: the server fixes `show_token` to false. `get_all` stops at about 60 KB or 10 pages; while `has_more` is true, call again with `next_arguments` as given. `mine: true` resolves the caller's member id. The `creator_id` and `creator_api_token_id` filters exist only on the REST endpoint. |
 | `generate_honeytoken` | `honeytokens:write` | `name`, `description`, `new_token` | Not used by this skill: the response carries `token.secret_key` into the conversation, `new_token` defaults to `false` (reuses the latest active token), and it cannot take tags. If a user insists, pass `new_token: true`, `PATCH` the registry tags right after, and record the exposure in the deployment note. |
 
 Everything else (`reset`, `revoke`, events, sources, notes, tag updates, with-context) is API-only
@@ -182,8 +182,16 @@ set +x
 HT=$(curl -sS -X POST -H "Authorization: Token $GG" -H "Content-Type: application/json" \
   --data @plan.json "$GITGUARDIAN_API_URL/v1/honeytokens")          # plan.json: name, description, type, custom_tags
 ID=$(jq -r .id <<<"$HT"); AK=$(jq -r .token.access_token_id <<<"$HT"); SK=$(jq -r .token.secret_key <<<"$HT")
-echo "minted $ID $AK $(jq -r .gitguardian_url <<<"$HT")"
+if [[ "$AK$SK" == *OBFUSCATED* ]]; then   # privacy mode enforced for this role: the API masks the pair
+  curl -sS -o /dev/null -X POST -H "Authorization: Token $GG" "$GITGUARDIAN_API_URL/v1/honeytokens/$ID/revoke"
+  echo "stop: privacy mode masks the pair; revoked $ID, nothing to plant"; unset AK SK
+else
+  echo "minted $ID $AK $(jq -r .gitguardian_url <<<"$HT")"
+fi
 ```
+
+If the guard fires, stop there: a masked value is not a decoy. See the `<GG>OBFUSCATED</GG>`
+entry in SKILL.md Troubleshooting.
 
 Slack thread reply as the user (a user token with `chat:write`; `chat.update` / `chat.delete`
 then work for rotation and removal, and no connector footer is added):
