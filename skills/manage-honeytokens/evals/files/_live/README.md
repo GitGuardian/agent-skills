@@ -105,7 +105,8 @@ skill's value, and it is what the benchmark should show.
 ## Trigger evals
 
 ```bash
-npx --yes skills add anthropics/skills --skill skill-creator      # once
+# once; the CLI version and the skill-creator commit are both pinned, bump them together on purpose
+npx --yes skills@1.10.1 add anthropics/skills@c82f95bc9d46711013adb11f692bcd915f559ce0 --skill skill-creator
 cd <any dir with a .claude/ folder>                                # run_eval creates a temp command there
 PYTHONPATH=<skill-creator dir> python3 -m scripts.run_eval \
   --eval-set skills/manage-honeytokens/evals/trigger-eval.json \
