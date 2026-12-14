@@ -4,7 +4,7 @@ description: Use when planting or deploying GitGuardian honeytokens into Conflue
 license: MIT
 compatibility: Requires a GitGuardian workspace where the user holds a Manager seat or higher, the GitGuardian Developer MCP server (ggmcp) 0.9 or later for reads, a Personal Access Token with the honeytokens:read, honeytokens:write and sources:read scopes for the Honeytoken API, a shell with curl and jq, and a connector or direct token for each target source. Not available on the Free plan. Does not use the ggshield CLI.
 metadata:
-  version: "0.9.0" # x-release-please-version
+  version: "0.10.0" # x-release-please-version
 ---
 
 # GitGuardian — Manage Honeytokens
