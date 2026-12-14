@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.0](https://github.com/GitGuardian/agent-skills/compare/v0.9.0...v0.10.0) (2026-12-14)
+
+
+### Features
+
+* **manage-honeytokens:** browser rung and self-trigger triage ([9497598](https://github.com/GitGuardian/agent-skills/commit/9497598aae671d5bc87a35a10afb6d1a3943d8cc))
+* **skills:** add manage-honeytokens ([2c5b89b](https://github.com/GitGuardian/agent-skills/commit/2c5b89be04d4fca8e608a680904bbbdf7c4e1500))
+* **skills:** add manage-honeytokens to disseminate decoy tokens and rotate/revoke them at scale ([18c6969](https://github.com/GitGuardian/agent-skills/commit/18c696932271858b73364accae502c83eafd4c16))
+
+
+### Bug Fixes
+
+* **manage-honeytokens:** align ggmcp tool description with 0.9 and privacy mode ([e458fec](https://github.com/GitGuardian/agent-skills/commit/e458fec65c937ca3e82a91d44097c1c7482b85d4))
+* **manage-honeytokens:** pin the skills CLI and skill-creator source in the eval README ([5dd15c9](https://github.com/GitGuardian/agent-skills/commit/5dd15c91a02dd38d87e64f6b5bfd76eeb3d3603e))
+
 ## [0.9.0](https://github.com/GitGuardian/agent-skills/compare/v0.8.0...v0.9.0) (2026-11-20)
 
 
