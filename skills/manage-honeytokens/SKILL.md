@@ -244,7 +244,7 @@ Each workflow is a short runbook in [references/lifecycle-workflows.md](referenc
 | it was one of ours | **Reset** — read events, match IPs against GitGuardian's own egress list (`/v1/ips`), confirm benign origin, re-arm, note the reason | `/honeytokens_events`, `/v1/ips` | `POST /reset`, `POST notes`, optional IP allowlist handoff |
 | remove / delete / decommission | **Revoke and clean up** — apply `delete` at every deployment first (`removed`), then revoke | registry, source connector | source delete/edit, `POST /revoke`, `POST notes` |
 | rotate / refresh | **Rotate** — one go, then unattended: mint new (tags carried over + `replaces`), `write(new)`, read back, `delete(old)` through the write path, `POST /revoke` old, cross-link notes on both tokens; see runbook below | registry, `/honeytokens_events` (old must not be under investigation), source connector | mint, source write + delete (or edit in place), `POST notes` ×2, `POST /revoke` |
-| does it work? / show me | **Prove it** — a controlled trigger from the user's own machine (a command that reads the pair from the API with their PAT and runs `sts get-caller-identity`, never a pasted pair), the event shown with its link, then reset and an allowlist proposal | `/honeytokens_events`, `get_honeytoken` | `POST /reset`, `POST notes` (after the user confirms it was them) |
+| does it work? / show me | **Prove it** — a controlled trigger from the user's own machine (a command that reads the pair from the API with their PAT and runs `sts get-caller-identity`, never a pasted pair), the event shown with its link, then reset and an allowlist proposal | `/honeytokens_events`, `GET /v1/honeytokens/{id}` | `POST /reset`, `POST notes` (after the user confirms it was them) |
 
 ### Rotate — runbook
 
